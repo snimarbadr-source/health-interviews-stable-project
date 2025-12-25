@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>مقابلات الصحة - مستشفى ريسبكت</title>
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#0b1220" />
+  <link rel="stylesheet" href="/assets/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div class="brandText">
+          <div class="brandTitle">مقابلات الصحة</div>
+          <div class="brandSub">مستشفى ريسبكت</div>
+        </div>
+      </div>
+      <div class="topRight">
+        <div id="userPill" class="pill hidden"></div>
+      </div>
+    </header>
+
+    <main id="screenLogin" class="screen">
+      <section class="card hero">
+        <div class="heroLine" aria-hidden="true"></div>
+        <h1>تسجيل الدخول</h1>
+        <p class="muted">أدخل اسم المستخدم وكلمة المرور للدخول للنظام.</p>
+
+        <div class="grid2">
+          <div class="field">
+            <label>اسم المستخدم</label>
+            <input id="loginUsername" type="text" autocomplete="username" placeholder="مثال: admin" />
+          </div>
+          <div class="field">
+            <label>كلمة المرور</label>
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="loginBtn" class="btn primary"><span class="i">🔐</span> دخول</button>
+          <button id="resetDemoBtn" class="btn ghost"><span class="i">🧹</span> إعادة ضبط الديمو</button>
+        </div>
+
+        <div class="hint">الدخول الافتراضي: <b>admin / admin</b></div>
+      </section>
+    </main>
+
+    <main id="screenShell" class="screen hidden">
+      <aside class="sidebar" id="sidebar">
+        <button class="navBtn" data-section="dashboard"><span class="i">📋</span> لوحة التحكم</button>
+        <button class="navBtn" data-section="interview"><span class="i">🧑‍⚕️</span> المقابلة</button>
+        <button class="navBtn" data-section="admin"><span class="i">⚙️</span> الإدارة</button>
+        <button class="navBtn" data-section="control"><span class="i">🧩</span> التحكم</button>
+        <button class="navBtn" data-section="audit"><span class="i">🕵️</span> مراقبة</button>
+        <button class="navBtn danger" data-action="logout"><span class="i">🚪</span> تسجيل خروج</button>
+      </aside>
+
+      <section class="content">
+        <section id="section-dashboard" class="section">
+          <div class="sectionHead">
+            <h2>لوحة التحكم</h2>
+            <div class="chipRow">
+              <div class="chip"><span class="k">الإجمالي</span><span id="statTotal" class="v">0</span></div>
+              <div class="chip ok"><span class="k">مقبول</span><span id="statAccepted" class="v">0</span></div>
+              <div class="chip bad"><span class="k">مرفوض</span><span id="statRejected" class="v">0</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="tableHead"><h3>آخر 5 مرشحين تم تعديلهم</h3></div>
+            <div id="recentList" class="list"></div>
+          </div>
+        </section>
+
+        <section id="section-interview" class="section hidden">
+          <div class="sectionHead">
+            <h2>المقابلة</h2>
+            <div class="row">
+              <div class="field small">
+                <label>بحث</label>
+                <input id="searchCandidates" type="text" placeholder="اسم / الرقم الوطني" />
+              </div>
+              <button class="btn primary" data-action="openAddCandidate"><span class="i">➕</span> إضافة مرشح</button>
+            </div>
+          </div>
+          <div id="candidatesGrid" class="cards"></div>
+          <div class="pagination">
+            <button class="btn ghost" data-action="prevPage">السابق</button>
+            <div class="pageInfo">صفحة <span id="pageNow">1</span> من <span id="pageTotal">1</span></div>
+            <button class="btn ghost" data-action="nextPage">التالي</button>
+            <div class="field tiny"><label>اذهب لصفحة</label><input id="gotoPage" type="number" min="1" step="1" /></div>
+            <button class="btn ghost" data-action="goPage">انتقال</button>
+          </div>
+        </section>
+
+        <section id="section-admin" class="section hidden">
+          <div class="sectionHead">
+            <h2>نظام إدارة الأدمن والصلاحيات</h2>
+            <p class="muted">تظهر هذه الصفحة لمدير النظام و Super Admin فقط.</p>
+          </div>
+          <div class="grid2">
+            <div class="card">
+              <h3>جدول المستخدمين</h3>
+              <div id="usersTable" class="list"></div>
+            </div>
+            <div class="card">
+              <h3>إضافة مستخدم جديد</h3>
+              <div class="field"><label>اسم المستخدم</label><input id="newUserName" type="text" placeholder="مثال: reviewer1" /></div>
+              <div class="field"><label>كلمة المرور</label><input id="newUserPass" type="password" placeholder="••••••" /></div>
+              <div class="field">
+                <label>الدور</label>
+                <select id="newUserRole">
+                  <option value="manager">مدير متقدم</option>
+                  <option value="reviewer">مراجع</option>
+                  <option value="reader">قارئ</option>
+                </select>
+              </div>
+              <div class="actions"><button class="btn primary" data-action="addUser"><span class="i">➕</span> إضافة</button></div>
+              <div class="muted tiny">ملاحظة: مدير متقدم لديه صلاحيات كاملة مثل Super Admin.</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="section-control" class="section hidden">
+          <div class="sectionHead">
+            <h2>التحكم في أسئلة/خيارات المقابلة</h2>
+            <p class="muted">إضافة/تعديل/حذف الحقول وخياراتها (Super Admin / مدير متقدم فقط).</p>
+          </div>
+          <div class="grid2">
+            <div class="card">
+              <h3>إضافة/تعديل حقل</h3>
+              <div class="field"><label>اسم الحقل</label><input id="fieldName" type="text" placeholder="مثال: وظيفة سابقة" /></div>
+              <div class="field"><label>نوع الإدخال</label>
+                <select id="fieldType"><option value="text">نص</option><option value="select">قائمة خيارات</option></select>
+              </div>
+              <div class="field"><label>المفتاح (اختياري)</label><input id="fieldKey" type="text" placeholder="مثال: previous_job" /></div>
+              <div class="field"><label>الخيارات (سطر لكل خيار)</label><textarea id="fieldOptions" rows="6" placeholder="مثال:\nعاطل\nكهرب\nتكسي"></textarea></div>
+              <div class="actions">
+                <button class="btn primary" data-action="saveField"><span class="i">💾</span> حفظ الحقل</button>
+                <button class="btn ghost" data-action="clearField"><span class="i">🧽</span> تفريغ</button>
+              </div>
+              <div class="muted tiny">سيظهر هذا الحقل فورًا داخل مدخلات التقييم في المقابلة.</div>
+            </div>
+            <div class="card">
+              <h3>الحقول الحالية</h3>
+              <div id="fieldsList" class="list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="section-audit" class="section hidden">
+          <div class="sectionHead">
+            <h2>مراقبة (سجل التغييرات)</h2>
+            <p class="muted">يوضح من أضاف/عدّل/حذف ومتى.</p>
+          </div>
+          <div class="card">
+            <div class="row">
+              <button class="btn ghost" data-action="exportAudit"><span class="i">⬇️</span> تصدير JSON</button>
+              <button class="btn ghost" data-action="clearAudit"><span class="i">🧹</span> مسح السجل (Super Admin)</button>
+            </div>
+            <div id="auditList" class="list"></div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <div id="toastHost" class="toastHost"></div>
+
+    <div id="modalAddCandidate" class="modal" aria-hidden="true">
+      <div class="modalCard">
+        <div class="modalHead"><h3>إضافة مرشح</h3><button class="iconBtn" data-action="closeModal" data-modal="modalAddCandidate">✕</button></div>
+        <div class="grid2">
+          <div class="field"><label>الاسم</label><input id="candName" type="text" /></div>
+          <div class="field"><label>الرقم الوطني</label><input id="candNid" type="text" /></div>
+          <div class="field"><label>العمر</label><input id="candAge" type="number" min="1" /></div>
+          <div class="field"><label>اسم المقابل</label><input id="candInterviewer" type="text" disabled /></div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" data-action="addCandidate"><span class="i">➕</span> إضافة</button>
+          <button class="btn ghost" data-action="closeModal" data-modal="modalAddCandidate">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modalCandidate" class="modal" aria-hidden="true">
+      <div class="modalCard wide">
+        <div class="modalHead"><h3 id="candModalTitle">تفاصيل المرشح</h3><button class="iconBtn" data-action="closeModal" data-modal="modalCandidate">✕</button></div>
+
+        <div class="candLayout">
+          <div class="candPhotoPane" id="candPhotoPane">
+            <div class="card inner">
+              <div class="row space">
+                <h4>صورة المرشح</h4>
+                <button class="btn ghost" data-action="removePhoto"><span class="i">🗑️</span> حذف</button>
+              </div>
+              <div id="photoBox" class="photoBox empty" tabindex="0" title="يمكنك لصق صورة Ctrl+V هنا"></div>
+              <div class="actions">
+                <label class="btn primary" for="photoInput"><span class="i">🖼️</span> إضافة صورة</label>
+                <input id="photoInput" type="file" accept="image/*" hidden />
+              </div>
+              <div class="muted tiny">تقبل لصق الصورة (Ctrl+V) داخل المربع.</div>
+            </div>
+          </div>
+
+          <div class="candFormPane">
+            <div class="card inner">
+              <div class="row space">
+                <h4>مدخلات التقييم</h4>
+                <div class="row">
+                  <button class="btn ghost" data-action="copySummary"><span class="i">📋</span> نسخ الملخص</button>
+                  <button class="btn primary" data-action="saveCandidate"><span class="i">💾</span> حفظ التعديلات</button>
+                </div>
+              </div>
+
+              <div class="grid2" id="basicFields"></div>
+
+              <div class="card inner2">
+                <div class="row space">
+                  <h4>الدرجات (1 → 8)</h4>
+                  <div class="muted tiny">يتم احتساب المجموع تلقائيًا</div>
+                </div>
+                <div id="scoresGrid" class="scores"></div>
+                <div class="row space">
+                  <div class="chip"><span class="k">المجموع</span><span id="scoreTotal" class="v">0</span></div>
+                  <div class="field small"><label>الحالة</label>
+                    <select id="finalStatus">
+                      <option value="pending">قيد المراجعة</option>
+                      <option value="accepted">مقبول</option>
+                      <option value="rejected">مرفوض</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid2" id="dynamicFields"></div>
+
+              <div class="grid2">
+                <div class="field"><label>المميزات</label><textarea id="candPros" rows="3"></textarea></div>
+                <div class="field"><label>الملاحظات</label><textarea id="candNotes" rows="3"></textarea></div>
+              </div>
+
+              <div class="card inner2">
+                <h4>الملخص النهائي</h4>
+                <pre id="summaryBox" class="summary"></pre>
+                <button class="btn primary full" data-action="copySummaryFinal"><span class="i">📋</span> نسخ الملخص النهائي</button>
+              </div>
+
+              <div class="row space">
+                <button class="btn danger" data-action="deleteCandidate"><span class="i">🗑️</span> حذف المرشح</button>
+                <button class="btn ghost" data-action="closeModal" data-modal="modalCandidate">إغلاق</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div id="modalConfirm" class="modal" aria-hidden="true">
+      <div class="modalCard">
+        <div class="modalHead"><h3 id="confirmTitle">تأكيد</h3><button class="iconBtn" data-action="closeModal" data-modal="modalConfirm">✕</button></div>
+        <p id="confirmText" class="muted"></p>
+        <div class="actions">
+          <button id="confirmYes" class="btn danger">نعم</button>
+          <button class="btn ghost" data-action="closeModal" data-modal="modalConfirm">لا</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <script defer src="/assets/app.js"></script>
+</body>
+</html>
